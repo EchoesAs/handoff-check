@@ -1,10 +1,12 @@
-# handoff-check
+![handoff-check，两份同名 bracket.txt 的 SHA-256 摘要不同](assets/overview.png)
 
-给交付目录生成 SHA-256 清单，在另一份拷贝上复核。报告分别列出多出的文件、内容变化的文件和漏掉的文件。
+# 拷贝完成后，核对交付目录
 
-## 试跑
+源目录生成一份 SHA-256 清单，接收端用同一份清单核对副本。多出的文件、内容变动和漏件会分别列出。
 
-在仓库目录用 Python 3.11 或更高版本运行。示例在临时目录生成文件，结束后自动清理。仅使用标准库。
+## 试跑一次交付校验
+
+在仓库目录运行以下命令。需要 Python 3.11 或更高版本，仅使用标准库。示例在临时目录生成文件，结束后自动清理。
 
 ```bash
 python handoff_check.py --demo
@@ -16,12 +18,31 @@ changed  bracket.txt
 missing  notes.txt
 ```
 
+示例中的 `bracket.txt` 保留了原文件名，大小也依然是 11 字节。内容从 `revision A` 改成了 `revision B`，校验因此报出 `changed`。
+
+<details>
+<summary>查看这个同名文件的两次摘要</summary>
+
+| 文件内容 | 大小 | SHA-256 的前 12 位 |
+| --- | ---: | --- |
+| `revision A` 加一个 LF 换行 | 11 字节 | `0b4c0ef885be` |
+| `revision B` 加一个 LF 换行 | 11 字节 | `38ff9cf1075f` |
+
+清单保存完整的 64 位十六进制摘要。
+
+</details>
+
 ## 在交付两端使用
 
-在源目录整理完成后创建清单，复制整个目录，再在接收端执行校验。
+**发送端**在源目录整理完成后生成清单，再复制整个目录。
 
 ```bash
 python handoff_check.py create delivery delivery/manifest.json
+```
+
+**接收端**用收到的目录和原始清单复核。添加 `--json` 可把差异交给其他脚本处理。
+
+```bash
 python handoff_check.py verify received received/manifest.json
 python handoff_check.py verify received received/manifest.json --json
 ```
@@ -37,6 +58,10 @@ python handoff_check.py verify received received/manifest.json --json
 
 ## 验证与参考
 
+[![GitHub Actions 测试状态](https://github.com/EchoesAs/handoff-check/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/EchoesAs/handoff-check/actions/workflows/tests.yml)
+
 `python -m unittest discover -v` 覆盖目录迁移、中文路径、同大小修改、异常清单和命令行退出码。
 
 这里把校验范围收在本地文件夹，输出按相对路径归类。涉及云端存储时，可以使用 [rclone checksum](https://github.com/rclone/rclone/blob/master/docs/content/commands/rclone_checksum.md)。
+
+[命令行源码](handoff_check.py) · [测试用例](test_handoff_check.py) · [工程工具首页](https://github.com/EchoesAs)
