@@ -28,7 +28,7 @@ missing  notes.txt
 | `revision A` 加一个 LF 换行 | 11 字节 | `0b4c0ef885be` |
 | `revision B` 加一个 LF 换行 | 11 字节 | `38ff9cf1075f` |
 
-清单保存完整的 64 位十六进制摘要。
+清单保存完整的 256 位摘要，以 64 个十六进制字符表示。
 
 </details>
 
